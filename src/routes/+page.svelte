@@ -4,7 +4,7 @@
 
 <div class="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-2 p-2">
 	<h1>Hack Club Huddle Leaderboard</h1>
-	<User pfp="" username="Kevin" />
+	<User pfp="" username="Kevin" place={1} time={1} />
 	<div class="grow"></div>
 	<div class="text-center">
 		<a href="https://github.com/ingoau/slack-huddle-leaderboard" class="text-ctp-mauve underline">
