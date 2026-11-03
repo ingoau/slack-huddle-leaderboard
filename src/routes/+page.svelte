@@ -3,7 +3,9 @@
 </script>
 
 <div class="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-2 p-2">
-	<h1>Hack Club Huddle Leaderboard</h1>
+	<div class="flex min-h-40 items-center justify-center text-center">
+		<h1 class="text-4xl">Hack Club Huddle Leaderboard</h1>
+	</div>
 	<div class="flex flex-col gap-2">
 		<User pfp="" username="Kevin" place={1} time={1} />
 		<User pfp="" username="Kevin" place={1} time={1} />
