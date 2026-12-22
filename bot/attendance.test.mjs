@@ -24,10 +24,12 @@ test('duplicate and late events, multiple calls, unmatched boundaries, restart',
   let s = open()
   const events = [event(now,'a'),event(now+60,'a'),event(now+600,null),event(now+900,'a'),event(now+1200)]
   for (const i of [3,1,0,3,2]) s.record(events[i],now+1200)
-  assert.equal(score(s,now+1200).seconds,600)
+  assert.equal(score(s,now+1200).seconds,900) // 600 settled plus 300 live
+  assert.equal(s.db.prepare('SELECT count(*) AS n FROM sessions').get().n,1)
   assert.equal(s.snapshot('U',now+1200).inHuddle,true)
   s.db.close()
   s = open()
+  assert.equal(score(s,now+1200).seconds,900)
   for (const e of events.reverse()) s.record(e,now+1200)
   assert.equal(score(s,now+1200).seconds,900)
   assert.equal(s.snapshot('U',now+1200).inHuddle,false)
@@ -93,4 +95,53 @@ test('Home publishes a private view and restores the last menu choice after reop
   assert.equal(published[2].user_id,'U')
   assert.equal(JSON.parse(published[2].view.private_metadata).period,'week')
   assert.equal(s.preference('other'),undefined)
+})
+
+test('active time advances in steps and a delayed leave replaces provisional credit', () => {
+  const s = db()
+  s.record(event(now,'a'),now)
+  assert.equal(score(s,now+59).seconds,0)
+  for (const t of [60,89,119]) {
+    const m = score(s,now+t)
+    assert.equal(m.seconds,60)
+    assert.deepEqual(m.recentSeconds,{day:60,week:60,month:60})
+    assert.equal(m.days,1)
+  }
+  assert.equal(score(s,now+121).seconds,120)
+  s.record(event(now+93,null),now+121)
+  assert.equal(score(s,now+180).seconds,93)
+  assert.equal(s.snapshot('U',now+180).inHuddle,false)
+})
+
+test('custom cadence splits credited time at UTC midnight and expires stale joins', () => {
+  const s = new Attendance(':memory:','T',now-day,30)
+  s.record(event(now-15,'a'),now)
+  assert.equal(score(s,now+14).seconds,0)
+  assert.equal(score(s,now+15).days,2)
+  assert.equal(score(s,now+15).seconds,30)
+  assert.equal(score(s,now+day).seconds,0)
+  assert.equal(s.snapshot('U',now+day).inHuddle,false)
+  s.record(event(now+day,null),now+day)
+  assert.equal(score(s,now+day).seconds,day+15)
+  assert.equal(score(s,now+day).recentSeconds.day,day)
+})
+
+test('recent viewers get live Home updates and idle viewers expire', async () => {
+  let time = now
+  const views = []
+  const handle = handler(db(),{views:{publish: async ({view}) => views.push(view)}},() => time)
+  const send = body => handle({ack:async()=>{},type:'events_api',body})
+  await send(event(now,'a'))
+  await send({team_id:'T',event:{type:'app_home_opened',tab:'home',user:'U'}})
+  assert.match(JSON.stringify(views[0]),/every minute/)
+  time += 60
+  await handle.refresh()
+  assert.match(views[1].blocks[2].text.text,/#1 of 1 .*1m/)
+  await send(event(now+61,null))
+  time += 60
+  await handle.refresh()
+  assert.match(views[2].blocks[2].text.text,/1m 1s/)
+  time += 600
+  await handle.refresh()
+  assert.equal(views.length,3)
 })

@@ -14,10 +14,12 @@ async function start() {
   const auth = await web.auth.test()
   if (auth.team_id !== SLACK_TEAM_ID) throw Error('Wrong installation')
   mkdirSync(DATA_DIR, { recursive: true })
-  const store = new Attendance(DATA_DIR + '/huddles.sqlite', SLACK_TEAM_ID)
+  const store = new Attendance(DATA_DIR + '/huddles.sqlite', SLACK_TEAM_ID, undefined,
+    Number(process.env.HUDDLE_INTERVAL_SECONDS ?? 60))
   store.compact()
   setInterval(() => store.compact(), 3600000).unref()
   const handle = handler(store, web)
+  setInterval(() => handle.refresh().catch(report), 60000).unref()
   socket.on('slack_event', message => handle(message).catch(report))
   socket.on('error', report)
   socket.on('connected', () => console.log('Socket Mode connected'))

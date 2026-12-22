@@ -23,7 +23,7 @@ function duration(seconds) {
   return [h && h + 'h', m && m + 'm', s && s + 's'].filter(Boolean).join(' ')
 }
 
-export function home({ members, viewer, since, updated, inHuddle = false },
+export function home({ members, viewer, since, updated, inHuddle = false, interval = 60 },
                      { board = 'time', period = 'all' } = {}) {
   const time = board === 'time'
   const format = time ? duration : n => n + (n === 1 ? ' day' : ' days')
@@ -59,7 +59,7 @@ export function home({ members, viewer, since, updated, inHuddle = false },
 
   let hint
   if (!me) {
-    hint = time ? 'No completed huddles in this period.' : 'Complete a huddle today to start a streak.'
+    hint = time ? 'No huddle time in this period yet.' : 'Huddle today to start a streak.'
   } else if (time) {
     const above = rows[me.rank - 2]
     hint = above ? duration(above.score - me.score) + ' to tie for #' + above.rank + '.' : 'You’re at the top of the time leaderboard.'
@@ -79,7 +79,10 @@ export function home({ members, viewer, since, updated, inHuddle = false },
     }
   }
   blocks.push(summary)
-  if (inHuddle) blocks.push(context('Your current huddle will count when you leave.'))
+  if (inHuddle) {
+    const cadence = interval === 60 ? 'every minute' : 'every ' + duration(interval)
+    blocks.push(context('Your huddle counts ' + cadence + '. Remaining seconds count when you leave.'))
+  }
 
   if (rows.length) {
     const medals = ['🥇', '🥈', '🥉']
@@ -96,11 +99,11 @@ export function home({ members, viewer, since, updated, inHuddle = false },
       ]
     })
   } else {
-    blocks.push({ type: 'divider' }, section(time ? '*No one has completed a huddle in this period.*' : '*No active streaks yet*'))
+    blocks.push({ type: 'divider' }, section(time ? '*No huddle time recorded yet.*' : '*No active streaks yet*'))
   }
 
   const windowLabel = period === 'all' ? 'since ' + since : 'in the ' + selected[1].toLowerCase()
-  blocks.push(context(time ? 'Completed huddles ' + windowLabel + '  ·  Updated ' + updated
+  blocks.push(context(time ? 'Huddle time ' + windowLabel + '  ·  Updated ' + updated
     : 'Consecutive UTC days with a huddle  ·  Updated ' + updated))
   return { type: 'home', callback_id: 'huddle_leaderboard', private_metadata: JSON.stringify(state), blocks }
 }

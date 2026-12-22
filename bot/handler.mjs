@@ -8,12 +8,13 @@ function selection(action) {
   } catch { /* Ignore malformed or stale interactions. */ }
 }
 
-export function handler(store, web) {
+export function handler(store, web, clock = () => Date.now() / 1000) {
   // Serialize updates per viewer, so slower publishes cannot replace newer choices.
   const pending = new Map()
-  return async ({ body, ack, type }) => {
+  const recent = new Map()
+  async function handle({ body, ack, type }) {
     if (type === 'events_api' && body.event?.type === 'user_huddle_changed') {
-      store.record(body)
+      store.record(body, clock())
     }
     await ack()
     if ((body.team_id ?? body.team?.id) !== store.team) return
@@ -26,9 +27,18 @@ export function handler(store, web) {
       if (!state) return
     }
     if (!user) return
+    recent.delete(user)
+    recent.set(user, clock())
+    // Slack does not send a Home close event. Bound background traffic and
+    // leave capacity for interactive views even in a busy workspace.
+    if (recent.size > 40) recent.delete(recent.keys().next().value)
+    await publish(user, state)
+  }
+
+  async function publish(user, state) {
     const previous = pending.get(user) ?? Promise.resolve()
     const task = previous.catch(() => {}).then(async () => {
-      const view = home(store.snapshot(user), store.preference(user, state))
+      const view = home(store.snapshot(user, clock()), store.preference(user, state))
       await web.views.publish({ user_id: user, view })
       console.log('Home published')
     })
@@ -36,4 +46,14 @@ export function handler(store, web) {
     try { await task }
     finally { if (pending.get(user) === task) pending.delete(user) }
   }
+
+  handle.refresh = async () => {
+    const tasks = []
+    for (const [user, seen] of recent) {
+      if (clock() - seen > 600) recent.delete(user)
+      else if (!pending.has(user)) tasks.push(publish(user))
+    }
+    await Promise.all(tasks)
+  }
+  return handle
 }

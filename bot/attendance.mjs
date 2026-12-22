@@ -4,7 +4,7 @@ const DAY = 86400
 const dayOf = seconds => Math.floor(seconds / DAY)
 const states = new Set(['in_a_huddle', 'default_unset', 'available_for_huddle'])
 
-// Only a matched exit earns time. Replay in Slack order, including after retries.
+// Only matched exits are stored permanently. Replay in Slack order, including after retries.
 export function pair(events) {
   const sessions = []
   let open
@@ -24,7 +24,9 @@ export function pair(events) {
 }
 
 export class Attendance {
-  constructor(path, team, now = Date.now() / 1000) {
+  constructor(path, team, now = Date.now() / 1000, interval = 60) {
+    if (!Number.isSafeInteger(interval) || interval < 1) throw Error('Invalid huddle interval')
+    this.interval = interval
     this.db = new DatabaseSync(path)
     this.team = team
     this.db.exec(`
@@ -113,8 +115,16 @@ export class Attendance {
   snapshot(viewer, now = Date.now() / 1000) {
     const today = dayOf(now)
     const entries = new Map()
-    for (const { id, name, joined } of this.db.prepare('SELECT * FROM members').iterate()) {
-      entries.set(id, { id, name, joined, seconds: 0, dates: new Set(), recentSeconds: { day: 0, week: 0, month: 0 } })
+    for (const { id, name, joined, updated } of this.db.prepare('SELECT * FROM members').iterate()) {
+      const m = { id, name, seconds: 0, dates: new Set(), recentSeconds: { day: 0, week: 0, month: 0 } }
+      entries.set(id, m)
+      // Recompute provisional time from the join each time. A late leave replaces
+      // it automatically. Stop projecting stale joins after a day without a signal.
+      if (joined != null && joined <= now && updated > now - DAY) {
+        m.live = true
+        const elapsed = Math.floor((now - joined) / this.interval) * this.interval
+        if (elapsed > 0) credit(m, { start: joined, end: joined + elapsed }, now)
+      }
     }
     for (const h of this.db.prepare('SELECT * FROM history').iterate()) {
       const m = entries.get(h.member)
@@ -122,12 +132,7 @@ export class Attendance {
       m.dates.add(h.day)
     }
     for (const s of this.db.prepare('SELECT * FROM sessions').iterate()) {
-      const m = entries.get(s.member)
-      m.seconds += s.end - s.start
-      splitDays(s, day => m.dates.add(day))
-      for (const [period, days] of [['day',1],['week',7],['month',30]]) {
-        m.recentSeconds[period] += Math.max(0, s.end - Math.max(s.start, now - days * DAY))
-      }
+      credit(entries.get(s.member), s, now)
     }
     const members = []
     for (const { id, name, dates, seconds, recentSeconds } of entries.values()) {
@@ -138,10 +143,18 @@ export class Attendance {
       members.push({ id, name, days, activeToday, seconds: Math.floor(seconds), recentSeconds })
     }
     return {
-      members, viewer, inHuddle: entries.get(viewer)?.joined != null,
+      members, viewer, inHuddle: entries.get(viewer)?.live === true, interval: this.interval,
       since: new Date(this.since * 1000).toLocaleDateString('en-GB', { dateStyle: 'medium', timeZone: 'UTC' }),
       updated: new Date(now * 1000).toISOString().slice(11,16) + ' UTC'
     }
+  }
+}
+
+function credit(member, session, now) {
+  member.seconds += session.end - session.start
+  splitDays(session, day => member.dates.add(day))
+  for (const [period, days] of [['day',1],['week',7],['month',30]]) {
+    member.recentSeconds[period] += Math.max(0, session.end - Math.max(session.start, now - days * DAY))
   }
 }
 
