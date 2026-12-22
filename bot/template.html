@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Huddle leaderboard · App Home preview</title>
+<style>
+:root {color-scheme:light dark; --line:var(--border,light-dark(#dedede,#414345)); --sub:color-mix(in srgb,var(--ink) 74%,transparent); --ink:var(--foreground,light-dark(#1d1c1d,#e8e8e8)); --slack-green:light-dark(#007a5a,#087d5c); --tint:var(--secondary,light-dark(#f8f8f8,#242529))}
+body{margin:0;color:var(--ink);font:15px/1.45 var(--font-sans, -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif)}
+main{max-width:760px;margin:auto;display:flex;flex-direction:column;gap:16px}
+h1{font-size:21px;line-height:1.3;letter-spacing:-.5px;margin:0}
+nav,section{display:flex;align-items:center;gap:8px}
+section{justify-content:space-between;line-height:1.55}
+strong{font-size:16px}
+select,button{border:1px solid color-mix(in srgb,var(--ink) 32%,transparent);background:transparent;color:inherit;padding:4px 13px;min-height:33px;border-radius:7px;line-height:1.4;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+select:hover,button:hover{background:var(--tint)}
+button:active{transform:translateY(1px)}
+button[aria-pressed=true]{color:#fff;background:var(--slack-green);border-color:var(--slack-green)}
+select:focus-visible,button:focus-visible{outline:2px solid var(--ring,#1264a3);outline-offset:2px}
+table{width:100%;border-spacing:0;table-layout:fixed;border:1px solid var(--line);border-radius:9px;overflow:hidden;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 13px;overflow-wrap:anywhere;height:21px}
+th{background:var(--tint);font-weight:600}
+td{border-top:1px solid var(--line)}
+td+td,th+th{border-left:1px solid var(--line)}
+tr:hover td{background:var(--tint)}
+th:first-child{width:10%}th:last-child{width:26%}
+td:first-child{color:var(--sub)}
+aside{font-size:13px;color:var(--sub)}
+hr{margin:0;border:none;border-top:1px solid var(--line)}
+@media(max-width:480px){main{gap:13px}body{font-size:14px}button{padding:4px 10px}select{font-size:13px;padding:4px 6px}h1{font-size:19px}strong{font-size:15px}th,td{padding:7px 8px;font-size:13px}th:first-child{width:13%}th:last-child{width:29%}}
+</style>
+<main aria-live="polite"></main>
+<script>
+/* source */
+const main = document.querySelector('main')
+function node(tag,text) {
+  const el = document.createElement(tag)
+  if (text != null) el.textContent = text
+  return el
+}
+function control(spec) {
+  if (spec.type === 'static_select') {
+    const menu = node('select')
+    menu.id = spec.action_id
+    menu.setAttribute('aria-label',spec.placeholder.text)
+    for (const item of spec.options) menu.add(new Option(item.text.text,item.value))
+    menu.value = spec.initial_option.value
+    menu.onchange = () => {
+      render(JSON.parse(menu.value))
+      document.getElementById(menu.id).focus({preventScroll:true})
+    }
+    return menu
+  }
+  const btn = node('button',spec.text.text)
+  btn.id = spec.action_id
+  if (['huddles_time','huddles_streak'].includes(btn.id)) btn.setAttribute('aria-pressed',String(spec.style === 'primary'))
+  btn.onclick = () => {
+    if (btn.id === 'huddles_refresh') {
+      sample.updated = new Date().toISOString().slice(11,19) + ' UTC'
+    }
+    render(JSON.parse(spec.value))
+    document.getElementById(btn.id).focus({preventScroll:true})
+  }
+  return btn
+}
+function render(state) {
+  main.replaceChildren()
+  for(const b of home(sample,state).blocks) {
+    if(b.type === 'header') main.append(node('h1',b.text.text))
+    if(b.type === 'context') main.append(node('aside',b.elements[0].text))
+    if(b.type === 'actions') {
+      const nav = node('nav')
+      nav.append(...b.elements.map(control))
+      main.append(nav)
+    }
+    if(b.type === 'section') {
+      const section = node('section'), copy = node('div')
+      const [title, hint] = b.text.text.split('\n')
+      copy.append(node('strong',title.replaceAll('*','')))
+      if(hint) copy.append(node('div',hint))
+      section.append(copy)
+      if(b.accessory) section.append(control(b.accessory))
+      main.append(section)
+    }
+    if(b.type === 'divider') main.append(node('hr'))
+    if(b.type === 'table') {
+      const table = node('table')
+      b.rows.forEach((row,i) => {
+        const tr = node('tr')
+        row.forEach((c,j) => {
+          const formatted = c.elements?.[0].elements[0]
+          const td = node(i ? 'td' : 'th',c.text ?? formatted.text)
+          if(formatted?.style?.bold) td.style.fontWeight = '700'
+          td.style.textAlign = b.column_settings[j].align || 'left'
+          tr.append(td)
+        })
+        table.append(tr)
+      })
+      main.append(table)
+    }
+  }
+}
+render()
+</script>
+</html>
