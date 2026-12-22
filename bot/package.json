@@ -1,0 +1,16 @@
+{
+  "name": "slack-huddle-leaderboard",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node index.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@slack/socket-mode": "^3.2.1",
+    "@slack/web-api": "^8.10.0"
+  }
+}

@@ -1,0 +1,278 @@
+{
+  "type": "home",
+  "callback_id": "huddle_leaderboard",
+  "private_metadata": "{\"board\":\"streak\",\"period\":\"all\"}",
+  "blocks": [
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "Huddle leaderboard",
+        "emoji": true
+      }
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "Time",
+            "emoji": true
+          },
+          "action_id": "huddles_time",
+          "value": "{\"board\":\"time\",\"period\":\"all\"}"
+        },
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "Streak",
+            "emoji": true
+          },
+          "action_id": "huddles_streak",
+          "value": "{\"board\":\"streak\",\"period\":\"all\"}",
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "Refresh",
+            "emoji": true
+          },
+          "action_id": "huddles_refresh",
+          "value": "{\"board\":\"streak\",\"period\":\"all\"}"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "*You’re #2 of 20  ·  8 days*\nHuddle before 00:00 UTC to extend your streak.",
+        "verbatim": true
+      }
+    },
+    {
+      "type": "table",
+      "column_settings": [
+        {
+          "align": "center"
+        },
+        {
+          "is_wrapped": true
+        },
+        {
+          "align": "right"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "type": "raw_text",
+            "text": "Rank"
+          },
+          {
+            "type": "raw_text",
+            "text": "Member"
+          },
+          {
+            "type": "raw_text",
+            "text": "Current streak"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "🥇"
+          },
+          {
+            "type": "raw_text",
+            "text": "Jo Park"
+          },
+          {
+            "type": "raw_text",
+            "text": "11 days"
+          }
+        ],
+        [
+          {
+            "type": "rich_text",
+            "elements": [
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "text",
+                    "text": "🥈",
+                    "style": {
+                      "bold": true
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "rich_text",
+            "elements": [
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "text",
+                    "text": "Alex Kim (you)",
+                    "style": {
+                      "bold": true
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "rich_text",
+            "elements": [
+              {
+                "type": "rich_text_section",
+                "elements": [
+                  {
+                    "type": "text",
+                    "text": "8 days",
+                    "style": {
+                      "bold": true
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "🥉"
+          },
+          {
+            "type": "raw_text",
+            "text": "Sam Rivera"
+          },
+          {
+            "type": "raw_text",
+            "text": "6 days"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "🥉"
+          },
+          {
+            "type": "raw_text",
+            "text": "Mia Chen"
+          },
+          {
+            "type": "raw_text",
+            "text": "6 days"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "5"
+          },
+          {
+            "type": "raw_text",
+            "text": "Ella Shah"
+          },
+          {
+            "type": "raw_text",
+            "text": "5 days"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "5"
+          },
+          {
+            "type": "raw_text",
+            "text": "Lee Morgan"
+          },
+          {
+            "type": "raw_text",
+            "text": "5 days"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "7"
+          },
+          {
+            "type": "raw_text",
+            "text": "Theo Bell"
+          },
+          {
+            "type": "raw_text",
+            "text": "4 days"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "7"
+          },
+          {
+            "type": "raw_text",
+            "text": "Amara Okafor"
+          },
+          {
+            "type": "raw_text",
+            "text": "4 days"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "9"
+          },
+          {
+            "type": "raw_text",
+            "text": "Kai Evans"
+          },
+          {
+            "type": "raw_text",
+            "text": "3 days"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "9"
+          },
+          {
+            "type": "raw_text",
+            "text": "Noah Brooks"
+          },
+          {
+            "type": "raw_text",
+            "text": "3 days"
+          }
+        ]
+      ]
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "plain_text",
+          "text": "Consecutive UTC days with a huddle  ·  Updated 08:30 UTC",
+          "emoji": true
+        }
+      ]
+    }
+  ]
+}

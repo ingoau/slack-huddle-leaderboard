@@ -1,0 +1,290 @@
+{
+  "type": "home",
+  "callback_id": "huddle_leaderboard",
+  "private_metadata": "{\"board\":\"time\",\"period\":\"all\"}",
+  "blocks": [
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "Huddle leaderboard",
+        "emoji": true
+      }
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "Time",
+            "emoji": true
+          },
+          "action_id": "huddles_time",
+          "value": "{\"board\":\"time\",\"period\":\"all\"}",
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "Streak",
+            "emoji": true
+          },
+          "action_id": "huddles_streak",
+          "value": "{\"board\":\"streak\",\"period\":\"all\"}"
+        },
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "Refresh",
+            "emoji": true
+          },
+          "action_id": "huddles_refresh",
+          "value": "{\"board\":\"time\",\"period\":\"all\"}"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "*You’re #14 of 24  ·  7h 42m*\n18m to tie for #13.",
+        "verbatim": true
+      },
+      "accessory": {
+        "type": "static_select",
+        "action_id": "huddles_period",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "Time range",
+          "emoji": true
+        },
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "All time",
+              "emoji": true
+            },
+            "value": "{\"board\":\"time\",\"period\":\"all\"}"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Past 30 days",
+              "emoji": true
+            },
+            "value": "{\"board\":\"time\",\"period\":\"month\"}"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Past 7 days",
+              "emoji": true
+            },
+            "value": "{\"board\":\"time\",\"period\":\"week\"}"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "Past 24 hours",
+              "emoji": true
+            },
+            "value": "{\"board\":\"time\",\"period\":\"day\"}"
+          }
+        ],
+        "initial_option": {
+          "text": {
+            "type": "plain_text",
+            "text": "All time",
+            "emoji": true
+          },
+          "value": "{\"board\":\"time\",\"period\":\"all\"}"
+        }
+      }
+    },
+    {
+      "type": "table",
+      "column_settings": [
+        {
+          "align": "center"
+        },
+        {
+          "is_wrapped": true
+        },
+        {
+          "align": "right"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "type": "raw_text",
+            "text": "Rank"
+          },
+          {
+            "type": "raw_text",
+            "text": "Member"
+          },
+          {
+            "type": "raw_text",
+            "text": "Huddle time"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "🥇"
+          },
+          {
+            "type": "raw_text",
+            "text": "Sam Rivera"
+          },
+          {
+            "type": "raw_text",
+            "text": "19h 12m"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "🥈"
+          },
+          {
+            "type": "raw_text",
+            "text": "Jo Park"
+          },
+          {
+            "type": "raw_text",
+            "text": "16h 5m"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "🥉"
+          },
+          {
+            "type": "raw_text",
+            "text": "Lee Morgan"
+          },
+          {
+            "type": "raw_text",
+            "text": "14h 50m"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "4"
+          },
+          {
+            "type": "raw_text",
+            "text": "Amara Okafor"
+          },
+          {
+            "type": "raw_text",
+            "text": "13h 43m"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "5"
+          },
+          {
+            "type": "raw_text",
+            "text": "Noah Brooks"
+          },
+          {
+            "type": "raw_text",
+            "text": "13h 11m"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "6"
+          },
+          {
+            "type": "raw_text",
+            "text": "Mia Chen"
+          },
+          {
+            "type": "raw_text",
+            "text": "12h 16m"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "7"
+          },
+          {
+            "type": "raw_text",
+            "text": "Ravi Patel"
+          },
+          {
+            "type": "raw_text",
+            "text": "10h 54m"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "8"
+          },
+          {
+            "type": "raw_text",
+            "text": "Ivy Nguyen"
+          },
+          {
+            "type": "raw_text",
+            "text": "10h 12m"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "9"
+          },
+          {
+            "type": "raw_text",
+            "text": "Oscar Mills"
+          },
+          {
+            "type": "raw_text",
+            "text": "9h 36m"
+          }
+        ],
+        [
+          {
+            "type": "raw_text",
+            "text": "10"
+          },
+          {
+            "type": "raw_text",
+            "text": "Ella Shah"
+          },
+          {
+            "type": "raw_text",
+            "text": "9h 15m"
+          }
+        ]
+      ]
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "plain_text",
+          "text": "Completed huddles since 1 Oct 2026  ·  Updated 08:30 UTC",
+          "emoji": true
+        }
+      ]
+    }
+  ]
+}

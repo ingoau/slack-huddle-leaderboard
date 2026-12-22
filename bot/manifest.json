@@ -1,0 +1,13 @@
+{
+  "display_information": { "name": "Huddle Leaderboard" },
+  "features": {
+    "app_home": { "home_tab_enabled": true, "messages_tab_enabled": false, "messages_tab_read_only_enabled": true },
+    "bot_user": { "display_name": "Huddle Leaderboard", "always_online": false }
+  },
+  "oauth_config": { "scopes": { "bot": ["users:read"] } },
+  "settings": {
+    "event_subscriptions": { "bot_events": ["user_huddle_changed", "app_home_opened"] },
+    "interactivity": { "is_enabled": true },
+    "socket_mode_enabled": true
+  }
+}
