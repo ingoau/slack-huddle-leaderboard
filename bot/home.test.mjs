@@ -17,24 +17,32 @@ test('exported Home tabs match the renderer', () => {
     const view = JSON.parse(readFileSync(new URL(board + '.json', import.meta.url)))
     assert.deepEqual(view, home(sample, { board }))
     assert.equal(view.type, 'home')
-    assert.equal(table(view).length, 11)
+    assert.equal(table(view).length, board === 'time' ? 25 : 21)
     assert.equal(view.blocks[1].elements.filter(e => e.style === 'primary').length, 1)
   }
 })
 
 const selector = view => view.blocks.find(b => b.type === 'section').accessory
 
-test('cap both boards at ten members and keep the viewer’s global rank', () => {
-  const first = home(sample)
-  assert.match(summary(first), /#14 of 24 .*7h 42m/)
-  assert.doesNotMatch(JSON.stringify(table(first)), /Alex Kim/)
-  const streak = click(first, 'streak')
-  assert.match(summary(streak), /#2 of 20 .*8 days/)
-  assert.deepEqual(table(streak).slice(3,6).map(row => row[0].text), ['🥉','🥉','5'])
-  for (const view of [first, streak]) {
-    assert.equal(table(view).length, 11)
-    assert.doesNotMatch(JSON.stringify(view), /huddles_(find|prev|next)|"page"/)
+test('both boards show 25 members and keep the global rank outside the table', () => {
+  const members = Array.from({ length: 30 }, (_, i) => ({
+    id: 'U' + i, name: 'Member ' + i, seconds: 30 - i, days: 30 - i
+  }))
+  for (const board of ['time','streak']) {
+    const view = home({ ...sample, members, viewer: 'U26' }, { board })
+    assert.equal(view.blocks.filter(b => b.type === 'table').length, 1)
+    assert.equal(table(view).length, 26) // header plus 25 people
+    assert.equal(table(view)[25][1].text, 'Member 24')
+    assert.match(summary(view), /#27 of 30/)
+    assert.doesNotMatch(JSON.stringify(view), /Member 26|huddles_(find|prev|next)|"page"/)
+    const last = home({ ...sample, members, viewer: 'U24' }, { board })
+    assert.equal(table(last)[25][1].elements[0].elements[0].style.bold, true)
   }
+})
+
+test('ties keep their shared rank on the larger table', () => {
+  const streak = home(sample, { board: 'streak' })
+  assert.deepEqual(table(streak).slice(3,6).map(row => row[0].text), ['🥉','🥉','5'])
 })
 
 test('each menu option reranks and survives refresh and a round trip through streaks', () => {
@@ -48,13 +56,11 @@ test('each menu option reranks and survives refresh and a round trip through str
     assert.deepEqual(selector(view).initial_option, option)
     assert.ok(summary(view).includes('#' + ranks[i] + ' of '))
     assert.ok(summary(view).includes(totals[i]))
-    assert.equal(table(view).length,11)
-    if (ranks[i] <= 10) {
-      const cells = table(view)[ranks[i]].map(c => c.elements[0].elements[0])
-      assert.ok(cells.every(c => c.style.bold))
-      assert.equal(cells[1].text, 'Alex Kim (you)')
-      assert.equal(cells[2].text, totals[i])
-    }
+    assert.equal(table(view).length - 1, [24,23,21,17][i])
+    const cells = table(view)[ranks[i]].map(c => c.elements[0].elements[0])
+    assert.ok(cells.every(c => c.style.bold))
+    assert.equal(cells[1].text, 'Alex Kim (you)')
+    assert.equal(cells[2].text, totals[i])
     assert.deepEqual(click(view,'refresh'),view)
     const streak = click(view,'streak')
     assert.equal(selector(streak),undefined)

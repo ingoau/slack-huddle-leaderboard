@@ -41,7 +41,7 @@ export function home({ members, viewer, since, updated, inHuddle = false, interv
     m.rank = i && rows[i-1].score === m.score ? rows[i-1].rank : i + 1
   })
   const me = rows.find(m => m.id === viewer)
-  const visible = rows.slice(0, 10)
+  const visible = rows.slice(0, 25)
 
   // Each block action carries the next view state. Refresh reuses the current one.
   function button(id, title, next, primary = false) {
